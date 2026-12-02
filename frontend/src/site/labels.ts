@@ -32,6 +32,7 @@ export const DEFAULT_LABELS: Record<string, string> = {
   signIn: "sign in",
   signOut: "Sign out",
   adminLink: "Admin",
+  downloadCv: "Download CV",
 };
 
 // Where each label shows up, for the admin page.
@@ -41,6 +42,7 @@ export const LABEL_GROUPS: { title: string; keys: [string, string][] }[] = [
     keys: [
       ["logo", "Text in the top-left corner. Leave empty to use the initials of your name from About, so it follows the name"],
       ["scrollDown", "Link at the bottom of the hero"],
+      ["downloadCv", "Button in the hero and link in contact that downloads your CV (public/assets/resume.pdf)"],
       ["skipTo", "Skip button in the interests section. {next} = the next section's title"],
       ["adminLink", "Menu link to the admin page (only you see it)"],
       ["signOut", "Menu button to log out (only you see it)"],

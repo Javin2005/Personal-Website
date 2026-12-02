@@ -1,5 +1,5 @@
 import { HashLink } from "react-router-hash-link";
-import { displayName, splitName } from "../site/identity";
+import { CV_URL, cvFileName, displayName, splitName } from "../site/identity";
 import { useLabels } from "../site/labels";
 import { useSite } from "../site/useSite";
 
@@ -10,7 +10,8 @@ export default function Hero() {
   const about = site.about;
   const firstSection = sections.find((s) => s.visible);
   // The name from About, last word on its own line: "Javin" / "Carlson."
-  const [firstLine, lastWord] = splitName(displayName(about?.name));
+  const name = displayName(about?.name);
+  const [firstLine, lastWord] = splitName(name);
 
   return (
     <section className="relative flex min-h-[100svh] flex-col px-[max(20px,6vw)] pt-28 pb-6">
@@ -49,6 +50,14 @@ export default function Hero() {
             {hero.status}
           </p>
         )}
+
+        <a
+          href={CV_URL}
+          download={cvFileName(name)}
+          className="arrow-link down self-start border border-text/25 px-6 py-3 text-sm hover:border-accent"
+        >
+          {t("downloadCv")} <span className="arrow text-accent">↓</span>
+        </a>
       </div>
 
       {hero.readout.length > 0 && (

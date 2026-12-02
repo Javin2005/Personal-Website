@@ -37,6 +37,7 @@ DEFAULT_LABELS = {
     "signIn": "sign in",
     "signOut": "Sign out",
     "adminLink": "Admin",
+    "downloadCv": "Download CV",
 }
 
 DEFAULT_DESCRIPTION = (

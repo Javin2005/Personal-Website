@@ -37,3 +37,11 @@ export function initials(name: string): string {
     .join("")
     .toUpperCase();
 }
+
+// The CV in frontend/public/assets. Swap that file to update it.
+export const CV_URL = "/assets/resume.pdf";
+
+// "Javin Carlson" -> "Javin Carlson CV.pdf", the name the download is saved as.
+export function cvFileName(name: string): string {
+  return `${name} CV.pdf`;
+}

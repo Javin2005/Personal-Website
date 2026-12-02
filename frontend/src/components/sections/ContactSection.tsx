@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { API_URL } from "../../auth";
+import { CV_URL, cvFileName, displayName } from "../../site/identity";
 import { useLabels } from "../../site/labels";
 import { useSite } from "../../site/useSite";
 import type { SectionSettings } from "../../types";
@@ -37,7 +38,7 @@ export default function ContactSection({ section }: { section: SectionSettings }
   const email = site.settings.contactEmail;
   const socials = site.about?.socials ?? [];
 
-  const aside = (email || socials.length > 0) && (
+  const aside = (
     <ul className="grid gap-2 text-sm">
       {email && (
         <li>
@@ -53,6 +54,11 @@ export default function ContactSection({ section }: { section: SectionSettings }
           </a>
         </li>
       ))}
+      <li>
+        <a href={CV_URL} download={cvFileName(displayName(site.about?.name))} className="arrow-link down">
+          {t("downloadCv")} <span className="arrow text-accent">↓</span>
+        </a>
+      </li>
     </ul>
   );
 

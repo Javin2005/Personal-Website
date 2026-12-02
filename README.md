@@ -10,6 +10,7 @@ The black hole in the background is a video from another of my projects, a real-
 - A projects page with everything I've built, searchable by name or language.
 - A tools page where calculators and other utilities will go. Some of them will only be visible to me.
 - A contact form that sends the message to my email.
+- A "Download CV" button in the hero and a link in the contact section. Both serve `frontend/public/assets/resume.pdf`, saved as "<your name> CV.pdf". To update the CV, replace that file and redeploy.
 - A footer line with my latest GitHub commit and the song I'm listening to on Spotify.
 - An admin page where I can edit all of it without touching the code: every piece of text, the sections and their order, projects, colors, fonts and the background video.
 
