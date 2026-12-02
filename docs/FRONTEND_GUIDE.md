@@ -23,7 +23,7 @@ The structure:
 
 When someone opens the site:
 
-1. The browser loads `index.html`, which has one empty `<div id="root">` and a script tag for `src/main.tsx`.
+1. The browser loads `index.html`, which has one empty `<div id="root">` and a script tag for `src/main.tsx`. Its title, description and link-preview tags were filled in with your name at build time by `vite-plugin-site-meta.ts`, because search engines and link previews read this file without running any JavaScript.
 2. `main.tsx` tells React to draw `<App />` inside that div.
 3. `App.tsx` wraps everything in `<SiteProvider>`, which starts loading `/api/site`, and a router that picks a page from the URL.
 4. For `/` the page is `Home`. It draws the hero and then one component per visible section, in the order from the settings.
@@ -135,6 +135,8 @@ const { site } = useSite();
 const featured = site.projects.filter((p) => p.featured);
 ```
 
+Your name only lives in About. `site/identity.ts` turns it into everything else: `displayName()` falls back to "Javin Carlson" while nothing has loaded, `splitName()` puts the last word on the hero's second line, `initials()` makes the logo, and `fillName()` replaces `{name}` in the page description.
+
 `site/SiteContext.tsx` does the loading (cache first, then the server), and `site/useSite.ts` holds the hook that reads it.
 
 ## Routing: pages without reloading
@@ -207,7 +209,7 @@ Prefixes apply a class only in some situations:
 
 - `interface Project { title: string; github_url: string | null }`: describes the shape of an object. `|` means "or".
 - `site.about?.name`: `?.` stops and gives `undefined` if `about` is null, instead of crashing.
-- `about?.name ?? "Christian J. Carlson"`: `??` uses the right side when the left is `null` or `undefined`.
+- `name?.trim() || DEFAULT_NAME`: `||` uses the right side when the left is empty, `null` or `undefined` (`??` does the same but only for `null` and `undefined`).
 - `CollectionEditor<T extends Ordered>`: a generic. `T` stands for whichever item type the editor is used with (Project, Experience...). TypeScript then checks that the field names you list actually exist on that type.
 - `import type { ... }`: imports only types. They disappear when the code is built.
 

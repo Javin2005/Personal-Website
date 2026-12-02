@@ -7,13 +7,14 @@ builds them for any table + input schema pair.
 """
 from typing import List, Type
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 from sqlmodel import Session, SQLModel, func, select
 
 from .auth import get_current_user
 from .database import get_session
-from .default_content import DEFAULT_SETTINGS
+from .default_content import DEFAULT_SETTINGS, LEGACY_HERO, LEGACY_SETTINGS
+from .deploy_hook import trigger_frontend_rebuild
 from .models import About, Education, Experience, Interest, Project, SiteSettings, SkillGroup
 from .schemas import (
     EducationIn,
@@ -116,6 +117,11 @@ def get_settings(session: Session) -> dict:
     merged = {**DEFAULT_SETTINGS, **saved}
     for key in ("theme", "video", "hero", "labels"):
         merged[key] = {**DEFAULT_SETTINGS[key], **saved.get(key, {})}
+    # Settings that no longer exist, in case a database wasn't migrated.
+    for key in LEGACY_SETTINGS:
+        merged.pop(key, None)
+    for key in LEGACY_HERO:
+        merged["hero"].pop(key, None)
     return merged
 
 
@@ -135,11 +141,20 @@ def read_settings(session: Session = Depends(get_session)):
 
 
 @router.put("/settings")
-def save_settings(data: SettingsData, session: Session = Depends(get_session), admin: str = Depends(get_current_user)):
+def save_settings(
+    data: SettingsData,
+    background: BackgroundTasks,
+    session: Session = Depends(get_session),
+    admin: str = Depends(get_current_user),
+):
+    old_description = get_settings(session).get("siteDescription")
     row = session.get(SiteSettings, 1) or SiteSettings(id=1)
     row.data = data.model_dump()
     session.add(row)
     session.commit()
+    # The description is baked into the built index.html, so rebuild it.
+    if data.siteDescription != old_description:
+        background.add_task(trigger_frontend_rebuild)
     return row.data
 
 

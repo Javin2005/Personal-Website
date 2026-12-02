@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { API_URL } from "../auth";
 import type { SiteData } from "../types";
 import { EMPTY_SITE } from "./defaults";
+import { displayName, fillName } from "./identity";
 import { applyTheme } from "./theme";
 
 import { SiteContext } from "./useSite";
@@ -53,13 +54,15 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     reload();
   }, [reload]);
 
-  // The browser tab title and the description search engines show.
+  // The browser tab title and the description search engines show, both
+  // from the name in About. (The built index.html already has them; see
+  // vite-plugin-site-meta.ts. This keeps them right after an edit.)
+  const name = displayName(site.about?.name);
+  const description = fillName(site.settings.siteDescription, name);
   useEffect(() => {
-    const { siteTitle, siteDescription } = site.settings;
-    if (siteTitle) document.title = siteTitle;
-    if (siteDescription)
-      document.querySelector('meta[name="description"]')?.setAttribute("content", siteDescription);
-  }, [site.settings]);
+    document.title = name;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+  }, [name, description]);
 
   // Whenever the theme changes, push it into the CSS variables.
   useEffect(() => {

@@ -43,7 +43,12 @@ export default function AboutEditor() {
 
       <Group title="Profile">
         <div className="grid gap-5 sm:grid-cols-2">
-          <TextField label="Full name" value={about.name} onChange={(v) => setAbout({ ...about, name: v })} />
+          <TextField
+            label="Full name"
+            hint="Used everywhere: the big heading, browser tab, logo initials, footer and link previews."
+            value={about.name}
+            onChange={(v) => setAbout({ ...about, name: v })}
+          />
           <TextField label="Short title" value={about.title} onChange={(v) => setAbout({ ...about, title: v })} />
         </div>
         <TextArea

@@ -39,12 +39,20 @@ DEFAULT_LABELS = {
     "adminLink": "Admin",
 }
 
+DEFAULT_DESCRIPTION = (
+    "{name}, Computer Science and Engineering student at LTH, "
+    "Lund University. Projects, experience and contact."
+)
+
+# Settings that used to exist. The name now lives only in About, so these
+# are removed from old saved settings (see content.get_settings and
+# migration 0004).
+LEGACY_SETTINGS = ("siteTitle",)
+LEGACY_HERO = ("firstLine", "secondLine")
+
 DEFAULT_SETTINGS = {
-    "siteTitle": "Christian J. Carlson",
-    "siteDescription": (
-        "Christian J. Carlson, Computer Science and Engineering student at LTH, "
-        "Lund University. Projects, experience and contact."
-    ),
+    # "{name}" is replaced with the name from About when the page is shown.
+    "siteDescription": DEFAULT_DESCRIPTION,
     "labels": DEFAULT_LABELS,
     "theme": {
         "bg": "#06070a",        # event horizon
@@ -65,8 +73,6 @@ DEFAULT_SETTINGS = {
     },
     "hero": {
         "eyebrow": "Computer Science & Engineering · LTH",
-        "firstLine": "Christian J.",
-        "secondLine": "Carlson",
         "intro": (
             "Third-year student in Lund. I like maths, algorithms and getting "
             "physics to run in real time. The black hole behind this text is "
@@ -121,7 +127,7 @@ DEFAULT_SETTINGS = {
 }
 
 ABOUT = {
-    "name": "Christian J. Carlson",
+    "name": "Javin Carlson",
     "title": "Computer Science and Engineering student at LTH",
     "bio": (
         "I'm a third-year Computer Science and Engineering student at LTH, Lund "
@@ -138,7 +144,7 @@ ABOUT = {
     "skills": [],
     "socials": [
         {"platform": "GitHub", "url": "https://github.com/Javin2005"},
-        {"platform": "LinkedIn", "url": "https://www.linkedin.com/in/christian-j-carlson"},
+        {"platform": "LinkedIn", "url": "https://www.linkedin.com/in/javin-carlson"},
     ],
 }
 

@@ -24,7 +24,10 @@ def test_site_has_everything(client):
     settings = site["settings"]
     assert settings["theme"]["accent"].startswith("#")
     assert settings["labels"]["scrollDown"] == "Scroll down"
-    assert settings["siteTitle"]
+    assert "{name}" in settings["siteDescription"]
+    # The name lives only in About now.
+    assert "siteTitle" not in settings
+    assert "firstLine" not in settings["hero"]
 
 
 def test_migrations_can_run_again(client):
@@ -133,7 +136,7 @@ def test_settings_save_and_merge(client, auth):
     (("theme", "fontDisplay"), "Comic Sans'; }"),
     (("video", "src"), "javascript:alert(1)"),
     (("video", "opacity"), 3),
-    (("hero", "firstLine"), ""),
+    (("hero", "eyebrow"), "x" * 200),
 ])
 def test_settings_validation(client, auth, path, value):
     settings = current_settings(client)
@@ -152,6 +155,128 @@ def test_settings_bad_nav_label_and_sections(client, auth):
     dup = copy.deepcopy(settings)
     dup["sections"] = dup["sections"] + dup["sections"][:1]
     assert client.put("/api/settings", json=dup, headers=auth).status_code == 422
+
+
+def test_settings_with_old_name_keys_still_save(client, auth):
+    """Settings saved before the name moved to About still have siteTitle
+    and hero.firstLine/secondLine. Sending them back must not fail, and
+    they must not come back out."""
+    settings = current_settings(client)
+    settings["siteTitle"] = "Old Title"
+    settings["hero"]["firstLine"] = "Old"
+    settings["hero"]["secondLine"] = "Name"
+    res = client.put("/api/settings", json=settings, headers=auth)
+    assert res.status_code == 200, res.text
+    assert "siteTitle" not in res.json()
+    again = current_settings(client)
+    assert "siteTitle" not in again
+    assert "firstLine" not in again["hero"] and "secondLine" not in again["hero"]
+
+
+def test_old_keys_in_database_are_hidden(client):
+    """A database that still holds the old keys (not migrated) is read fine."""
+    from sqlmodel import Session
+
+    from app.database import engine
+    from app.models import SiteSettings
+
+    with Session(engine) as session:
+        row = session.get(SiteSettings, 1)
+        original = row.data
+        row.data = {**original, "siteTitle": "Old", "hero": {**original["hero"], "firstLine": "Old"}}
+        session.add(row)
+        session.commit()
+        try:
+            settings = current_settings(client)
+            assert "siteTitle" not in settings
+            assert "firstLine" not in settings["hero"]
+        finally:
+            row.data = original
+            session.add(row)
+            session.commit()
+
+
+def test_migration_strips_old_keys(client):
+    """Migration 0004 cleans the stored row."""
+    import importlib.util
+    from pathlib import Path
+
+    from alembic.migration import MigrationContext
+    from alembic.operations import Operations
+    from sqlmodel import Session
+
+    from app.database import engine
+    from app.models import SiteSettings
+
+    path = Path(__file__).parent.parent / "migrations" / "versions" / "0004_name_from_about.py"
+    spec = importlib.util.spec_from_file_location("m0004", path)
+    m0004 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m0004)
+
+    with Session(engine) as session:
+        row = session.get(SiteSettings, 1)
+        original = row.data
+        row.data = {**original, "siteTitle": "Old", "siteDescription": m0004.OLD_DESCRIPTION,
+                    "hero": {**original["hero"], "firstLine": "Old", "secondLine": "Name"}}
+        session.add(row)
+        session.commit()
+
+    with engine.begin() as conn:
+        ctx = MigrationContext.configure(conn)
+        with Operations.context(ctx):
+            m0004.upgrade()
+
+    with Session(engine) as session:
+        row = session.get(SiteSettings, 1)
+        data = row.data
+        assert "siteTitle" not in data
+        assert "firstLine" not in data["hero"] and "secondLine" not in data["hero"]
+        assert data["siteDescription"] == m0004.NEW_DESCRIPTION
+        assert data["hero"]["eyebrow"] == original["hero"]["eyebrow"]
+        row.data = original
+        session.add(row)
+        session.commit()
+
+
+# ---------------------------------------------------------------- deploy hook
+
+def test_deploy_hook_only_when_name_or_description_changes(client, auth, monkeypatch):
+    from app import deploy_hook
+
+    calls = []
+    monkeypatch.setenv("VERCEL_DEPLOY_HOOK_URL", "https://example.invalid/hook")
+    monkeypatch.setattr(deploy_hook.httpx, "post", lambda url, **kw: calls.append(url) or (_ for _ in ()).throw(RuntimeError("down")))
+
+    about = {"name": "Javin Carlson", "title": "T", "bio": "B", "profile_pic": "/assets/profile.jpg",
+             "skills": [], "socials": []}
+    assert client.put("/api/about", json=about, headers=auth).status_code == 200
+    calls.clear()
+    # Same name: no rebuild.
+    assert client.put("/api/about", json=about, headers=auth).status_code == 200
+    assert calls == []
+    # New name: one rebuild, and a failing hook doesn't fail the save.
+    assert client.put("/api/about", json={**about, "name": "Someone Else"}, headers=auth).status_code == 200
+    assert len(calls) == 1
+    assert client.put("/api/about", json=about, headers=auth).status_code == 200
+    calls.clear()
+
+    settings = current_settings(client)
+    assert client.put("/api/settings", json=settings, headers=auth).status_code == 200
+    assert calls == []
+    original = settings["siteDescription"]
+    settings["siteDescription"] = "{name}, hello."
+    assert client.put("/api/settings", json=settings, headers=auth).status_code == 200
+    assert len(calls) == 1
+    settings["siteDescription"] = original
+    client.put("/api/settings", json=settings, headers=auth)
+
+
+def test_deploy_hook_skipped_without_env(monkeypatch):
+    from app import deploy_hook
+
+    monkeypatch.delenv("VERCEL_DEPLOY_HOOK_URL", raising=False)
+    monkeypatch.setattr(deploy_hook.httpx, "post", lambda *a, **kw: pytest.fail("should not be called"))
+    deploy_hook.trigger_frontend_rebuild()
 
 
 # ---------------------------------------------------------------- about

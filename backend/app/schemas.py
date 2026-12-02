@@ -8,7 +8,7 @@ Invalid input gets an automatic 422 response listing what is wrong.
 import re
 from typing import Dict, List, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # ---------------------------------------------------------------- helpers
 
@@ -86,9 +86,11 @@ class Video(BaseModel):
 
 
 class Hero(BaseModel):
+    # Old saved settings still have firstLine/secondLine (the name now comes
+    # from About). Unknown keys are dropped instead of rejected.
+    model_config = ConfigDict(extra="ignore")
+
     eyebrow: str = Field(max_length=120)
-    firstLine: str = Field(min_length=1, max_length=60)
-    secondLine: str = Field(max_length=60)
     intro: str = Field(max_length=600)
     status: str = Field(max_length=160)
     footer: List[str] = Field(max_length=6)
@@ -120,7 +122,10 @@ class NavLink(BaseModel):
 
 
 class SettingsData(BaseModel):
-    siteTitle: str = Field(default="", max_length=120)
+    # Same for the old siteTitle: ignored, so an admin page or MCP client
+    # that still sends it keeps working.
+    model_config = ConfigDict(extra="ignore")
+
     siteDescription: str = Field(default="", max_length=300)
     labels: Dict[str, str] = Field(default={}, max_length=80)
     theme: Theme

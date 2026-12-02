@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { displayName } from "../site/identity";
 import { DEFAULT_LABELS, LABEL_GROUPS } from "../site/labels";
+import { useSite } from "../site/useSite";
 import { FONTS } from "../site/theme";
 import type { NavLink, SectionSettings, Settings, Theme } from "../types";
 import { Button, ColorField, LinesField, MediaField, NumberField, SelectField, TextArea, TextField, Toggle } from "./fields";
@@ -24,6 +26,7 @@ export function AppearanceTab({ draft, setDraft }: TabProps) {
   const setTheme = (patch: Partial<Theme>) => setDraft({ ...draft, theme: { ...draft.theme, ...patch } });
   const setVideo = (patch: Partial<Settings["video"]>) => setDraft({ ...draft, video: { ...draft.video, ...patch } });
   const fonts = Object.keys(FONTS);
+  const { site } = useSite();
 
   return (
     <div className="grid gap-10">
@@ -47,7 +50,7 @@ export function AppearanceTab({ draft, setDraft }: TabProps) {
           <SelectField label="Body text" value={draft.theme.fontBody} options={fonts} onChange={(v) => setTheme({ fontBody: v })} />
           <SelectField label="Labels and code" value={draft.theme.fontMono} options={fonts} onChange={(v) => setTheme({ fontMono: v })} />
         </div>
-        <p className="font-display text-3xl font-light">Christian J. Carlson<span className="text-accent">.</span></p>
+        <p className="font-display text-3xl font-light">{displayName(site.about?.name)}<span className="text-accent">.</span></p>
         <p className="max-w-[60ch]">The quick brown fox jumps over the lazy dog. Body text looks like this.</p>
         <p className="font-mono text-xs text-muted">Summer 2026 · C++ / raylib</p>
       </Group>
@@ -85,12 +88,8 @@ export function HeroTab({ draft, setDraft }: TabProps) {
 
   return (
     <div className="grid gap-10">
-      <Group title="Name and intro">
+      <Group title="Name and intro" note="The big name comes from About → Full name, with the last word on its own line.">
         <TextField label="Small line above the name" value={hero.eyebrow} onChange={(v) => set({ eyebrow: v })} />
-        <div className="grid gap-5 sm:grid-cols-2">
-          <TextField label="Name, first line" value={hero.firstLine} onChange={(v) => set({ firstLine: v })} />
-          <TextField label="Name, second line" value={hero.secondLine} onChange={(v) => set({ secondLine: v })} />
-        </div>
         <TextArea label="Intro" value={hero.intro} onChange={(v) => set({ intro: v })} rows={3} />
         <TextField
           label="Status line"
@@ -165,15 +164,9 @@ export function LayoutTab({ draft, setDraft }: TabProps) {
       </Group>
 
       <Group title="Other text">
-        <TextField
-          label="Page title"
-          hint="Shown in the browser tab."
-          value={draft.siteTitle}
-          onChange={(v) => setDraft({ ...draft, siteTitle: v })}
-        />
         <TextArea
           label="Page description"
-          hint="The short text search engines and link previews show."
+          hint="The short text search engines and link previews show. {name} is replaced with your name from About. The browser tab title is your name."
           rows={2}
           value={draft.siteDescription}
           onChange={(v) => setDraft({ ...draft, siteDescription: v })}

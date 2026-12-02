@@ -23,8 +23,6 @@ export interface VideoSettings {
 
 export interface HeroSettings {
   eyebrow: string;
-  firstLine: string;
-  secondLine: string;
   intro: string;
   status: string;
   footer: string[];
@@ -53,7 +51,7 @@ export interface NavLink {
 }
 
 export interface Settings {
-  siteTitle: string;
+  // May contain {name}, replaced with About → name (see site/identity.ts).
   siteDescription: string;
   labels: Record<string, string>;
   theme: Theme;

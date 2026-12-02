@@ -107,12 +107,19 @@ These go in `backend/.env` locally and in Render's environment settings in produ
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image and video uploads |
 | `GITHUB_TOKEN` | Optional; raises GitHub's rate limit for the status line |
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN` | The "listening to" line |
+| `VERCEL_DEPLOY_HOOK_URL` | Optional; a Vercel deploy hook. Called when the name or page description changes, so the built `index.html` gets the new text |
 
 The frontend only needs `VITE_API_URL`, the address of the backend.
 
 ## Deploying
 
-**Frontend:** Vercel builds the `frontend` folder with `npm run build`. `frontend/vercel.json` sends every URL to `index.html`, so links like `/projects` work when opened directly.
+**Frontend:** Vercel builds the `frontend` folder with `npm run build`. `frontend/vercel.json` sends every URL to `index.html`, so links like `/projects` work when opened directly. Real files (`robots.txt`, `sitemap.xml`, `/assets/...`) are served as they are; Vercel only applies the rewrite when no file matches.
+
+## Your name
+
+The name is set in one place: Admin → About → Full name. The hero heading, browser tab, logo initials, footer and link previews all come from it. The page description can use `{name}` to include it.
+
+Google and link previews (LinkedIn, Discord, Slack) read `index.html` before any JavaScript runs, so `frontend/vite-plugin-site-meta.ts` fetches the name and description from the backend during `npm run build` and writes them into the title, description and Open Graph tags. If the backend is asleep it uses "Javin Carlson" and the default description; the build never fails because of it. When you change the name or description, the backend calls `VERCEL_DEPLOY_HOOK_URL` so Vercel rebuilds with the new text a minute later.
 
 **Backend:** on Render, with the `backend` folder as the root. The start command should be:
 

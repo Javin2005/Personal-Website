@@ -237,7 +237,7 @@ const EDGES = {
 const NODE_INFO = {
   vercel: {
     where: "Hosting · frontend/dist after npm run build",
-    text: "Vercel stores the built frontend and the black hole video and sends them to each visitor. No code of yours runs there. vercel.json tells it to answer every URL (like /projects) with index.html so React Router can pick the page.",
+    text: "Vercel stores the built frontend and the black hole video and sends them to each visitor. No code of yours runs there. vercel.json tells it to answer every URL (like /projects) with index.html so React Router can pick the page; real files like robots.txt are served first. During the build, vite-plugin-site-meta.ts asks the backend for your name and writes it into index.html for Google and link previews, and the backend triggers a rebuild (VERCEL_DEPLOY_HOOK_URL) when the name changes.",
     code: `// frontend/vercel.json
 { "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }`,
   },

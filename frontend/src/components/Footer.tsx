@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { API_URL } from "../auth";
+import { Link, useLocation } from "react-router-dom";
+import { API_URL, isLoggedIn } from "../auth";
+import { displayName } from "../site/identity";
 import { useLabels } from "../site/labels";
 import { useSite } from "../site/useSite";
 
@@ -70,15 +71,19 @@ export default function Footer() {
   const { site } = useSite();
   const t = useLabels();
   const { settings, about } = site;
+  useLocation(); // re-render on page change, so the sign-in link hides right after logging in
+  const loggedIn = isLoggedIn();
 
   return (
     <footer className="relative z-10 grid gap-6 border-t border-text/10 px-[max(20px,6vw)] pt-10 pb-12 text-sm text-muted md:grid-cols-2">
       <div className="grid content-start gap-2">
-        <p className="text-text/80">© {new Date().getFullYear()} {about?.name ?? settings.siteTitle}</p>
+        <p className="text-text/80">© {new Date().getFullYear()} {displayName(about?.name)}</p>
         {settings.footerNote && <p>{settings.footerNote}</p>}
-        <Link to="/login" className="w-fit font-mono text-xs text-muted/60 hover:text-accent">
-          {t("signIn")}
-        </Link>
+        {!loggedIn && (
+          <Link to="/login" className="w-fit font-mono text-xs text-muted hover:text-accent">
+            {t("signIn")}
+          </Link>
+        )}
       </div>
       {settings.showStatus && <StatusLine />}
     </footer>

@@ -33,7 +33,7 @@ Collection = Literal["projects", "experience", "education", "skills", "interests
 mcp = FastMCP(
     "personal-website",
     instructions=(
-        "Tools for reading and editing Christian's personal website. Start with "
+        "Tools for reading and editing the personal website. Start with "
         "get_site_content to see what is there. Write in his voice: plain, direct, "
         "first person, no marketing words. Changes go live immediately, so show "
         "the user what you are about to add or change and ask before deleting "

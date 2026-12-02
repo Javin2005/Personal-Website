@@ -1,4 +1,5 @@
 import type { SiteData } from "../types";
+import { DEFAULT_DESCRIPTION } from "./identity";
 import { DEFAULT_LABELS } from "./labels";
 
 // What a first-time visitor sees for the split second before the backend
@@ -7,8 +8,7 @@ import { DEFAULT_LABELS } from "./labels";
 // only matters once per visitor and doesn't have to stay in sync perfectly.
 export const EMPTY_SITE: SiteData = {
   settings: {
-    siteTitle: "Christian J. Carlson",
-    siteDescription: "",
+    siteDescription: DEFAULT_DESCRIPTION,
     labels: DEFAULT_LABELS,
     theme: {
       bg: "#06070a",
@@ -24,8 +24,6 @@ export const EMPTY_SITE: SiteData = {
     video: { enabled: true, src: "/assets/blackhole.mp4", opacity: 0.75, dimOnScroll: true },
     hero: {
       eyebrow: "Computer Science & Engineering · LTH",
-      firstLine: "Christian J.",
-      secondLine: "Carlson",
       intro:
         "Third-year student in Lund. I like maths, algorithms and getting physics to run in real time. The black hole behind this text is one of my projects.",
       status: "",

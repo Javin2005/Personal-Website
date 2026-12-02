@@ -39,7 +39,7 @@ export const LABEL_GROUPS: { title: string; keys: [string, string][] }[] = [
   {
     title: "Navigation and hero",
     keys: [
-      ["logo", "Text in the top-left corner. Leave empty for your initials"],
+      ["logo", "Text in the top-left corner. Leave empty to use the initials of your name from About, so it follows the name"],
       ["scrollDown", "Link at the bottom of the hero"],
       ["skipTo", "Skip button in the interests section. {next} = the next section's title"],
       ["adminLink", "Menu link to the admin page (only you see it)"],

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import { isLoggedIn, logout } from "../auth";
+import { displayName, initials } from "../site/identity";
 import { useLabels } from "../site/labels";
 import { useSite } from "../site/useSite";
 
@@ -54,8 +55,8 @@ export default function Nav() {
     >
       <nav className="flex items-center justify-between gap-6 px-[max(20px,6vw)] py-4">
         <Link to="/" className="font-mono text-sm tracking-[0.08em] text-text hover:text-accent">
-          {t("logo") ||
-            initials(site.about?.name ?? `${site.settings.hero.firstLine} ${site.settings.hero.secondLine}`)}
+          {/* The "logo" label overrides it; empty means initials from About → name. */}
+          {t("logo") || initials(displayName(site.about?.name))}
         </Link>
         <ul className="flex items-center gap-x-6 gap-y-1 overflow-x-auto text-sm whitespace-nowrap">
           {site.settings.nav.map((item) => (
@@ -88,13 +89,4 @@ export default function Nav() {
       </nav>
     </header>
   );
-}
-
-// "Christian J. Carlson" -> "CJC"
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .map((w) => w.replace(/[^A-Za-zÅÄÖåäö]/g, "")[0] ?? "")
-    .join("")
-    .toUpperCase();
 }

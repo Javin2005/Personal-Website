@@ -13,7 +13,7 @@ import cloudinary
 import cloudinary.uploader
 import resend
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
@@ -27,6 +27,7 @@ from .auth import DUMMY_HASH, create_access_token, get_current_user, verify_pass
 from .content import collection_routers, ensure_settings_row
 from .content import router as content_router
 from .database import get_session, run_migrations
+from .deploy_hook import trigger_frontend_rebuild
 from .models import About, ContactForm, User
 from .schemas import AboutUpdate
 from .status import router as status_router
@@ -110,15 +111,22 @@ def get_about(session: Session = Depends(get_session)):
 @app.put("/api/about", response_model=About)
 def update_about(
     updated_about: AboutUpdate,
+    background: BackgroundTasks,
     session: Session = Depends(get_session),
     admin: str = Depends(get_current_user),
 ):
-    db_about = session.exec(select(About)).first() or About(**updated_about.model_dump())
+    db_about = session.exec(select(About)).first()
+    old_name = db_about.name if db_about else None
+    db_about = db_about or About(**updated_about.model_dump())
     for key, value in updated_about.model_dump().items():
         setattr(db_about, key, value)
     session.add(db_about)
     session.commit()
     session.refresh(db_about)
+    # The name is baked into the built index.html (tab title, link
+    # previews), so ask Vercel to rebuild it. Runs after the response.
+    if db_about.name != old_name:
+        background.add_task(trigger_frontend_rebuild)
     return db_about
 
 
